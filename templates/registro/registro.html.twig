@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registrarse{% endblock %}
+
+{% block body %}
+<div class="crumbs">Inicio › Registro</div>
+<div class="auth">
+    <div class="art">
+        <img src="{{ asset('img/banner1.jpg') }}" alt="">
+        <div class="darkcard">
+            <b style="font-size:20px">Creá tu cuenta</b>
+            <p class="muted">Con tu email vas a poder reservar y seguir tus reservas.</p>
+        </div>
+    </div>
+    {{ form_start(formularioRegistro, {action: ruta_destino ? path('app_registro') ~ '?' ~ {_target_path: ruta_destino}|url_encode : path('app_registro'), attr: {novalidate: 'novalidate'}}) }}
+        <h1 style="margin:0">Registro</h1>
+        {% for error in formularioRegistro.vars.errors %}
+            <div class="flash error">{{ error.message }}</div>
+        {% endfor %}
+        <div class="form2">
+            <div>
+                <label for="{{ formularioRegistro.nombre.vars.id }}">Nombre <span class="req">*</span></label>
+                {{ form_widget(formularioRegistro.nombre, {attr: {placeholder: 'Lucas'}}) }}
+                {% for error in formularioRegistro.nombre.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+            </div>
+            <div>
+                <label for="{{ formularioRegistro.apellido.vars.id }}">Apellido <span class="req">*</span></label>
+                {{ form_widget(formularioRegistro.apellido, {attr: {placeholder: 'Díaz'}}) }}
+                {% for error in formularioRegistro.apellido.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+            </div>
+        </div>
+        <div>
+            <label for="{{ formularioRegistro.email.vars.id }}">Email <span class="req">*</span></label>
+            {{ form_widget(formularioRegistro.email, {attr: {placeholder: 'tu@email.com'}}) }}
+            {% for error in formularioRegistro.email.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ formularioRegistro.telefono.vars.id }}">Teléfono <span class="req">*</span></label>
+            {{ form_widget(formularioRegistro.telefono, {attr: {placeholder: '342 555-1234'}}) }}
+            {% for error in formularioRegistro.telefono.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ formularioRegistro.plainPassword.first.vars.id }}">Contraseña <span class="req">*</span></label>
+            {{ form_widget(formularioRegistro.plainPassword.first) }}
+            {% for error in formularioRegistro.plainPassword.first.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ formularioRegistro.plainPassword.second.vars.id }}">Repetir contraseña <span class="req">*</span></label>
+            {{ form_widget(formularioRegistro.plainPassword.second) }}
+            {% for error in formularioRegistro.plainPassword.second.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+            {% for error in formularioRegistro.plainPassword.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+        </div>
+        <label class="check" for="{{ formularioRegistro.agreeTerms.vars.id }}">
+            {{ form_widget(formularioRegistro.agreeTerms) }}
+            Acepto los términos <span class="req">*</span>
+        </label>
+        {% for error in formularioRegistro.agreeTerms.vars.errors %}<div class="err">{{ error.message }}</div>{% endfor %}
+        <button class="btn dark block" type="submit">Crear cuenta</button>
+        <p class="muted"><span class="req">*</span> Campos obligatorios · ¿Ya tenés cuenta? <a href="{{ ruta_destino ? path('app_login') ~ '?' ~ {_target_path: ruta_destino}|url_encode : path('app_login') }}"><u>Ingresá</u></a></p>
+    {{ form_end(formularioRegistro) }}
+</div>
+{% endblock %}

@@ -12,7 +12,7 @@
     {% if app.user %}
       <span class="avatar"></span>{{ app.user.nombre }} · <a href="{{ path('app_logout') }}" class="muted">Salir</a>
     {% else %}
-      <a class="btn" href="{{ path('app_login') }}">Iniciar sesión</a><a class="btn dark" href="{{ path('app_register') }}">Registrarse</a>
+      <a class="btn" href="{{ path('app_login') }}">Iniciar sesión</a><a class="btn dark" href="{{ path('app_registro') }}">Registrarse</a>
     {% endif %}
   </div>
 </header>

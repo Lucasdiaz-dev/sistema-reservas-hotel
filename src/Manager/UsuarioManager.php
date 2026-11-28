@@ -9,7 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 class UsuarioManager
 {
     public function __construct(
-        private UserRepository $userRepository,
+        private UserRepository $repositorioUsuarios,
         private EntityManagerInterface $entityManager,
     )
     {
@@ -23,12 +23,12 @@ class UsuarioManager
      */
     public function getUsuarios(string $busqueda = ''): array
     {
-        return $this->userRepository->buscarPorNombreOEmail($busqueda);
+        return $this->repositorioUsuarios->buscarPorNombreOEmail($busqueda);
     }
 
     public function getUsuario(int $id): ?User
     {
-        return $this->userRepository->find($id);
+        return $this->repositorioUsuarios->find($id);
     }
 
     public function guardarUsuario(User $usuario, User $datos, string $rol, User $administrador): void

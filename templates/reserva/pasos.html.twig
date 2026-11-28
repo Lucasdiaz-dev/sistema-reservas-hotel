@@ -2,11 +2,6 @@
 
 {% block title %}Reservar habitación{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    {{ turbo_exempts_page_from_cache() }}
-{% endblock %}
-
 {% block body %}
 {% set tipoNombre = {SIMPLE: 'Simple', DOBLE: 'Doble', SUITE: 'Suite'} %}
 {% set meses = {
@@ -49,7 +44,7 @@
         </ol>
         <div class="reserve-actions">
             <a class="btn dark" href="{{ path('app_login') ~ '?' ~ {_target_path: destino}|url_encode }}">Iniciar sesión</a>
-            <a class="btn" href="{{ path('app_register') ~ '?' ~ {_target_path: destino}|url_encode }}">Registrarme</a>
+            <a class="btn" href="{{ path('app_registro') ~ '?' ~ {_target_path: destino}|url_encode }}">Registrarme</a>
         </div>
     </div>
 </section>

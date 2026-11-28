@@ -44,7 +44,7 @@ class RegistrationFormType extends AbstractType
                 'constraints' => [$required],
             ])
             ->add('plainPassword', RepeatedType::class, [
-                // Read in the controller and stored only as a hash.
+                // Se lee en el controller y se guarda solo el hash.
                 'type' => PasswordType::class,
                 'mapped' => false,
                 'invalid_message' => 'Las contraseñas no coinciden.',
@@ -55,7 +55,7 @@ class RegistrationFormType extends AbstractType
                         new Length(
                             min: 6,
                             minMessage: 'La contraseña tiene que tener al menos {{ limit }} caracteres.',
-                            // max length allowed by Symfony for security reasons
+                            // tope que Symfony permite por seguridad
                             max: 4096,
                         ),
                     ],

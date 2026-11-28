@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class UsuarioAdminType extends AbstractType
 {
-    public function __construct(private UserRepository $userRepository)
+    public function __construct(private UserRepository $repositorioUsuarios)
     {
     }
 
@@ -39,7 +39,7 @@ class UsuarioAdminType extends AbstractType
                             return;
                         }
                         $usuario = $context->getRoot()->getData();
-                        $existente = $this->userRepository->findOneBy(['email' => $email]);
+                        $existente = $this->repositorioUsuarios->findOneBy(['email' => $email]);
                         if ($existente !== null && $existente->getId() !== $usuario->getId()) {
                             $context->buildViolation('Ya existe otra cuenta con ese email.')->addViolation();
                         }

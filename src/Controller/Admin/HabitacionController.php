@@ -58,7 +58,7 @@ class HabitacionController extends AbstractController
         $portada = '';
         $errorSubida = null;
         $nombreSubido = null;
-        $coverErrorMessage = null;
+        $mensajeErrorPortada = null;
 
         if ($formulario->isSubmitted()) {
             $seleccionadas = $this->habitacionManager->filtrarImagenesSeleccionadas(
@@ -88,7 +88,7 @@ class HabitacionController extends AbstractController
                 if ($errorImagenes !== null) {
                     $formulario->addError(new FormError($errorImagenes));
                     if ($errorImagenes === 'Debe marcar una portada.') {
-                        $coverErrorMessage = $errorImagenes;
+                        $mensajeErrorPortada = $errorImagenes;
                         $this->addFlash('error', $errorImagenes);
                     }
                 }
@@ -134,7 +134,7 @@ class HabitacionController extends AbstractController
             'seleccionadas' => $seleccionadas,
             'portada' => $portada,
             'errorSubida' => $errorSubida,
-            'coverErrorMessage' => $coverErrorMessage,
+            'mensajeErrorPortada' => $mensajeErrorPortada,
             'tamanoMaximo' => HabitacionManager::TAMANO_MAXIMO_BYTES,
         ], $respuesta);
     }

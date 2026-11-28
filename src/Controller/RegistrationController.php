@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\RegistrationFormType;
-use App\Security\InternalTargetPath;
+use App\Security\DestinoInterno;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -15,54 +15,54 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class RegistrationController extends AbstractController
 {
-    private const REGISTRATION_WELCOME = 'registration_welcome';
+    private const BIENVENIDA_REGISTRO = 'registration_welcome';
 
-    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager, InternalTargetPath $internalTargetPath): Response
+    #[Route('/register', name: 'app_registro', methods: ['GET', 'POST'])]
+    public function registrar(Request $request, UserPasswordHasherInterface $hasherContrasena, Security $seguridad, EntityManagerInterface $entityManager, DestinoInterno $destinoInterno): Response
     {
-        $user = new User();
-        $form = $this->createForm(RegistrationFormType::class, $user);
-        $form->handleRequest($request);
-        $targetPath = $internalTargetPath->reservationConfirmPath($request, $request->query->get('_target_path'));
+        $usuario = new User();
+        $formulario = $this->createForm(RegistrationFormType::class, $usuario);
+        $formulario->handleRequest($request);
+        $rutaDestino = $destinoInterno->rutaConfirmacionReserva($request, $request->query->get('_target_path'));
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
+        if ($formulario->isSubmitted() && $formulario->isValid()) {
+            /** @var string $contrasena */
+            $contrasena = $formulario->get('plainPassword')->getData();
 
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+            $usuario->setPassword($hasherContrasena->hashPassword($usuario, $contrasena));
 
-            $entityManager->persist($user);
+            $entityManager->persist($usuario);
             $entityManager->flush();
 
-            $security->login($user, 'form_login', 'main');
+            $seguridad->login($usuario, 'form_login', 'main');
 
-            if ($targetPath !== null) {
-                $internalTargetPath->forget($request, 'main');
+            if ($rutaDestino !== null) {
+                $destinoInterno->olvidar($request, 'main');
 
-                return $this->redirect($targetPath);
+                return $this->redirect($rutaDestino);
             }
 
-            $request->getSession()->set(self::REGISTRATION_WELCOME, true);
+            $request->getSession()->set(self::BIENVENIDA_REGISTRO, true);
 
             return $this->redirectToRoute('app_bienvenida');
         }
 
-        return $this->render('registration/register.html.twig', [
-            'registrationForm' => $form,
-            'target_path' => $targetPath,
+        return $this->render('registro/registro.html.twig', [
+            'formularioRegistro' => $formulario,
+            'ruta_destino' => $rutaDestino,
         ]);
     }
 
     #[Route('/bienvenida', name: 'app_bienvenida', methods: ['GET'])]
-    public function welcome(Request $request): Response
+    public function bienvenida(Request $request): Response
     {
-        $user = $this->getUser();
-        if (!$request->getSession()->get(self::REGISTRATION_WELCOME) || !$user instanceof User) {
+        $usuario = $this->getUser();
+        if (!$request->getSession()->get(self::BIENVENIDA_REGISTRO) || !$usuario instanceof User) {
             return $this->redirectToRoute('app_busqueda');
         }
 
-        return $this->render('registration/welcome.html.twig', [
-            'nombre' => $user->getNombre(),
+        return $this->render('registro/bienvenida.html.twig', [
+            'nombre' => $usuario->getNombre(),
         ]);
     }
 }

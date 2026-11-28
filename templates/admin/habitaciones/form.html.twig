@@ -15,12 +15,12 @@
         }
     }) }}
 
-        {% set coverErrorMessage = coverErrorMessage|default(null) %}
-        {% set inlineErrors = formulario.vars.errors|filter(error => coverErrorMessage is null or error.message != coverErrorMessage) %}
-        {% if inlineErrors|length > 0 %}
+        {% set mensajeErrorPortada = mensajeErrorPortada|default(null) %}
+        {% set erroresEnLinea = formulario.vars.errors|filter(error => mensajeErrorPortada is null or error.message != mensajeErrorPortada) %}
+        {% if erroresEnLinea|length > 0 %}
             <div class="full">
                 <ul>
-                    {% for error in inlineErrors %}
+                    {% for error in erroresEnLinea %}
                         <li>{{ error.message }}</li>
                     {% endfor %}
                 </ul>

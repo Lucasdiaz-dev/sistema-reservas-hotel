@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Security\InternalTargetPath;
+use App\Security\DestinoInterno;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,47 +14,44 @@ class SecurityController extends AbstractController
     private const FIREWALL = 'main';
 
     #[Route(path: '/login', name: 'app_login')]
-    public function login(AuthenticationUtils $authenticationUtils, Request $request, InternalTargetPath $internalTargetPath): Response
+    public function login(AuthenticationUtils $authenticationUtils, Request $request, DestinoInterno $destinoInterno): Response
     {
-        // get the login error if there is one
         $error = $authenticationUtils->getLastAuthenticationError();
-
-        // last username entered by the user
-        $lastUsername = $authenticationUtils->getLastUsername();
-        $targetPath = $this->targetPath($request, $internalTargetPath);
+        $ultimoEmail = $authenticationUtils->getLastUsername();
+        $rutaDestino = $this->rutaDestino($request, $destinoInterno);
 
         return $this->render('security/login.html.twig', [
-            'last_username' => $lastUsername,
+            'ultimo_email' => $ultimoEmail,
             'error' => $error,
-            'target_path' => $targetPath,
-            'continue_reservation' => $internalTargetPath->isReservationConfirm($request, $targetPath),
+            'ruta_destino' => $rutaDestino,
+            'continuar_reserva' => $destinoInterno->esConfirmacionDeReserva($request, $rutaDestino),
         ]);
     }
 
     /**
-     * Keeps an internal return URL across a failed attempt. Drops anything off-site.
+     * Conserva una URL interna de vuelta si el intento falla. Descarta lo que sea externo.
      */
-    private function targetPath(Request $request, InternalTargetPath $internalTargetPath): ?string
+    private function rutaDestino(Request $request, DestinoInterno $destinoInterno): ?string
     {
-        $queryTarget = $request->query->get('_target_path');
-        if (\is_string($queryTarget) && $queryTarget !== '') {
-            $targetPath = $internalTargetPath->normalize($request, $queryTarget);
-            if ($targetPath !== null) {
-                $internalTargetPath->remember($request, self::FIREWALL, $targetPath);
+        $destinoConsulta = $request->query->get('_target_path');
+        if (\is_string($destinoConsulta) && $destinoConsulta !== '') {
+            $rutaDestino = $destinoInterno->normalizar($request, $destinoConsulta);
+            if ($rutaDestino !== null) {
+                $destinoInterno->recordar($request, self::FIREWALL, $rutaDestino);
             }
 
-            return $targetPath;
+            return $rutaDestino;
         }
 
-        $saved = $internalTargetPath->saved($request, self::FIREWALL);
-        $targetPath = $internalTargetPath->normalize($request, $saved);
-        if ($targetPath !== null) {
-            $internalTargetPath->remember($request, self::FIREWALL, $targetPath);
-        } elseif (\is_string($saved) && $saved !== '') {
-            $internalTargetPath->forget($request, self::FIREWALL);
+        $guardado = $destinoInterno->guardado($request, self::FIREWALL);
+        $rutaDestino = $destinoInterno->normalizar($request, $guardado);
+        if ($rutaDestino !== null) {
+            $destinoInterno->recordar($request, self::FIREWALL, $rutaDestino);
+        } elseif (\is_string($guardado) && $guardado !== '') {
+            $destinoInterno->olvidar($request, self::FIREWALL);
         }
 
-        return $targetPath;
+        return $rutaDestino;
     }
 
     #[Route(path: '/logout', name: 'app_logout')]

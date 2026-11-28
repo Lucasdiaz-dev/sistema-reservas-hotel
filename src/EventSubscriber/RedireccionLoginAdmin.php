@@ -2,7 +2,7 @@
 
 namespace App\EventSubscriber;
 
-use App\Security\InternalTargetPath;
+use App\Security\DestinoInterno;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -11,13 +11,13 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 class RedireccionLoginAdmin implements EventSubscriberInterface
 {
-    private UrlGeneratorInterface $urlGenerator;
-    private InternalTargetPath $internalTargetPath;
+    private UrlGeneratorInterface $generadorDeUrls;
+    private DestinoInterno $destinoInterno;
 
-    public function __construct(UrlGeneratorInterface $urlGenerator, InternalTargetPath $internalTargetPath)
+    public function __construct(UrlGeneratorInterface $generadorDeUrls, DestinoInterno $destinoInterno)
     {
-        $this->urlGenerator = $urlGenerator;
-        $this->internalTargetPath = $internalTargetPath;
+        $this->generadorDeUrls = $generadorDeUrls;
+        $this->destinoInterno = $destinoInterno;
     }
 
     public static function getSubscribedEvents(): array
@@ -28,9 +28,9 @@ class RedireccionLoginAdmin implements EventSubscriberInterface
     }
 
     /**
-     * Keeps the post-login redirect on an internal route.
-     * An admin who signs in from home or from the reservation flow still lands on /admin/reservas.
-     * Any other internal page they were trying to open is preserved.
+     * Mantiene la redirección post-login en una ruta interna.
+     * Un admin que entra desde el inicio o desde la reserva igual va a /admin/reservas.
+     * Cualquier otra página interna que quería abrir se conserva.
      */
     public function alEntrar(LoginSuccessEvent $event): void
     {
@@ -40,39 +40,39 @@ class RedireccionLoginAdmin implements EventSubscriberInterface
         }
 
         $request = $event->getRequest();
-        $firewall = $event->getFirewallName();
-        $destination = $this->internalTargetPath->normalize($request, $response->getTargetUrl());
-        $isAdmin = \in_array('ROLE_ADMIN', $event->getAuthenticatedToken()->getRoleNames(), true);
+        $nombreFirewall = $event->getFirewallName();
+        $destino = $this->destinoInterno->normalizar($request, $response->getTargetUrl());
+        $esAdmin = \in_array('ROLE_ADMIN', $event->getAuthenticatedToken()->getRoleNames(), true);
 
-        if ($isAdmin && ($destination === null || $this->adminReturnsToReservationList($request, $destination))) {
-            $event->setResponse(new RedirectResponse($this->urlGenerator->generate('admin_reservas')));
-            $this->internalTargetPath->forget($request, $firewall);
-
-            return;
-        }
-
-        if ($destination === null) {
-            $event->setResponse(new RedirectResponse($this->urlGenerator->generate('app_busqueda')));
-            $this->internalTargetPath->forget($request, $firewall);
+        if ($esAdmin && ($destino === null || $this->vieneDeInicioODeReserva($request, $destino))) {
+            $event->setResponse(new RedirectResponse($this->generadorDeUrls->generate('admin_reservas')));
+            $this->destinoInterno->olvidar($request, $nombreFirewall);
 
             return;
         }
 
-        $event->setResponse(new RedirectResponse($destination));
-        $this->internalTargetPath->forget($request, $firewall);
+        if ($destino === null) {
+            $event->setResponse(new RedirectResponse($this->generadorDeUrls->generate('app_busqueda')));
+            $this->destinoInterno->olvidar($request, $nombreFirewall);
+
+            return;
+        }
+
+        $event->setResponse(new RedirectResponse($destino));
+        $this->destinoInterno->olvidar($request, $nombreFirewall);
     }
 
-    private function adminReturnsToReservationList(Request $request, string $destination): bool
+    private function vieneDeInicioODeReserva(Request $request, string $destino): bool
     {
-        $normalized = $this->internalTargetPath->normalize($request, $destination);
-        if ($normalized === null) {
+        $normalizada = $this->destinoInterno->normalizar($request, $destino);
+        if ($normalizada === null) {
             return true;
         }
 
-        $parts = parse_url($normalized);
-        $path = \is_array($parts) ? ($parts['path'] ?? '') : '';
+        $partes = parse_url($normalizada);
+        $ruta = \is_array($partes) ? ($partes['path'] ?? '') : '';
 
-        return $path === $this->urlGenerator->generate('app_busqueda')
-            || $this->internalTargetPath->isReservationConfirm($request, $normalized);
+        return $ruta === $this->generadorDeUrls->generate('app_busqueda')
+            || $this->destinoInterno->esConfirmacionDeReserva($request, $normalizada);
     }
 }

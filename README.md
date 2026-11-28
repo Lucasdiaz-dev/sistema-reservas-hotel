@@ -130,7 +130,7 @@ La validación de la aplicación acepta JPG, PNG o WebP de hasta **5 MB**. Con e
 
 ## Datos de demo
 
-Definidos en `src/DataFixtures/AppFixtures.php`. La contraseña común de los usuarios demo está en esa fixture (constante `PASSWORD`); no se documenta acá.
+Definidos en `src/DataFixtures/AppFixtures.php`. La contraseña común de los usuarios demo está en esa fixture (constante `CONTRASENA`); no se documenta acá.
 
 ### Usuarios
 
@@ -196,9 +196,9 @@ Los mensajes flash del sitio se muestran como toasts flotantes (fondo negro semi
 | `app_reserva_pendiente` | GET | `/reservas/{id}/pendiente` | Cliente |
 | `app_mis_reservas` | GET | `/reservas` | Cliente |
 | `app_reserva_cancelar` | POST | `/reservas/{id}/cancelar` | Cliente |
-| `app_reserva_cancellation` | GET | `/reservas/{id}/cancelacion` | Cliente |
+| `app_reserva_cancelacion` | GET | `/reservas/{id}/cancelacion` | Cliente |
 | `app_perfil` | GET\|POST | `/perfil` | Cliente |
-| `app_register` | GET\|POST | `/register` | Visitante |
+| `app_registro` | GET\|POST | `/register` | Visitante |
 | `app_bienvenida` | GET | `/bienvenida` | Tras registro (sesión) |
 | `app_login` / `app_logout` | — | `/login` / `/logout` | Todos |
 | `admin_reservas` | GET | `/admin/reservas` | Admin |
@@ -228,7 +228,7 @@ src/Repository/     Consultas a la base
 src/Form/           FormTypes + constraints
 src/Entity/         Habitacion, ImagenHabitacion, Reserva, User
 src/Enum/           EstadoReserva, TipoHabitacion
-src/Security/       Destino interno post-login / registro (InternalTargetPath)
+src/Security/       Destino interno post-login / registro (DestinoInterno)
 src/EventSubscriber/ Login (admin, credenciales vacías)
 src/DataFixtures/   Datos de demo
 src/Migrations/     Migraciones Doctrine

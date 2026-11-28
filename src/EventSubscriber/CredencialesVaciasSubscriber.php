@@ -9,41 +9,41 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordC
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 
 /**
- * Rejects a login submit with empty fields before the user lookup,
- * so the message is about the form and not about a missing account.
+ * Rechaza un login con campos vacíos antes de buscar el usuario,
+ * para que el mensaje hable del formulario y no de una cuenta inexistente.
  */
-class EmptyLoginCredentialsSubscriber implements EventSubscriberInterface
+class CredencialesVaciasSubscriber implements EventSubscriberInterface
 {
     public static function getSubscribedEvents(): array
     {
-        // After the CSRF check (512) and before the user lookup (256).
-        return [CheckPassportEvent::class => ['rejectEmptyCredentials', 384]];
+        // Después del control CSRF (512) y antes de buscar el usuario (256).
+        return [CheckPassportEvent::class => ['rechazarCredencialesVacias', 384]];
     }
 
-    public function rejectEmptyCredentials(CheckPassportEvent $event): void
+    public function rechazarCredencialesVacias(CheckPassportEvent $event): void
     {
         $passport = $event->getPassport();
         if (!$passport->hasBadge(UserBadge::class) || !$passport->hasBadge(PasswordCredentials::class)) {
             return;
         }
 
-        /** @var UserBadge $userBadge */
-        $userBadge = $passport->getBadge(UserBadge::class);
-        /** @var PasswordCredentials $passwordBadge */
-        $passwordBadge = $passport->getBadge(PasswordCredentials::class);
+        /** @var UserBadge $credencialUsuario */
+        $credencialUsuario = $passport->getBadge(UserBadge::class);
+        /** @var PasswordCredentials $credencialContrasena */
+        $credencialContrasena = $passport->getBadge(PasswordCredentials::class);
 
-        $emailMissing = '' === trim($userBadge->getUserIdentifier());
-        $passwordMissing = '' === $passwordBadge->getPassword();
+        $faltaEmail = '' === trim($credencialUsuario->getUserIdentifier());
+        $faltaContrasena = '' === $credencialContrasena->getPassword();
 
-        if ($emailMissing && $passwordMissing) {
+        if ($faltaEmail && $faltaContrasena) {
             throw new CustomUserMessageAuthenticationException('Please enter your email and your password.');
         }
 
-        if ($emailMissing) {
+        if ($faltaEmail) {
             throw new CustomUserMessageAuthenticationException('Please enter your email.');
         }
 
-        if ($passwordMissing) {
+        if ($faltaContrasena) {
             throw new CustomUserMessageAuthenticationException('Please enter your password.');
         }
     }

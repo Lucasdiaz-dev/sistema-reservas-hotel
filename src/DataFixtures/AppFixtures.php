@@ -15,9 +15,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class AppFixtures extends Fixture
 {
     // Contraseña de todos los usuarios demo
-    private const PASSWORD = 'demo1234';
+    private const CONTRASENA = 'demo1234';
 
-    public function __construct(private UserPasswordHasherInterface $hasher)
+    public function __construct(private UserPasswordHasherInterface $hasherContrasena)
     {
     }
 
@@ -38,7 +38,7 @@ class AppFixtures extends Fixture
                 ->setApellido($apellido)
                 ->setTelefono($tel)
                 ->setRoles($roles);
-            $u->setPassword($this->hasher->hashPassword($u, self::PASSWORD));
+            $u->setPassword($this->hasherContrasena->hashPassword($u, self::CONTRASENA));
             $manager->persist($u);
             $usuarios[] = $u;
         }

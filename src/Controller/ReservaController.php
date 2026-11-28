@@ -13,7 +13,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class ReservaController extends AbstractController
 {
-    private const CANCELLATION_RESULTS = 'reservation_cancellation_results';
+    private const RESULTADOS_CANCELACION = 'reservation_cancellation_results';
 
     private ReservaManager $reservaManager;
 
@@ -67,10 +67,10 @@ class ReservaController extends AbstractController
                 'huespedes' => $cantidad,
             ]);
 
-            return $this->noStore($this->render('reserva/steps.html.twig', $parametros));
+            return $this->noAlmacenar($this->render('reserva/pasos.html.twig', $parametros));
         }
 
-        return $this->noStore($this->render('reserva/confirmar.html.twig', $parametros));
+        return $this->noAlmacenar($this->render('reserva/confirmar.html.twig', $parametros));
     }
 
     #[Route('/habitacion/{id}/reservar', name: 'app_reserva_registrar', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -176,14 +176,14 @@ class ReservaController extends AbstractController
             return $this->redirectToRoute('app_mis_reservas');
         }
 
-        $this->rememberCancellation($request, $reserva->getId(), $estado);
+        $this->recordarCancelacion($request, $reserva->getId(), $estado);
 
-        return $this->redirectToRoute('app_reserva_cancellation', ['id' => $reserva->getId()]);
+        return $this->redirectToRoute('app_reserva_cancelacion', ['id' => $reserva->getId()]);
     }
 
-    #[Route('/reservas/{id}/cancelacion', name: 'app_reserva_cancellation', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route('/reservas/{id}/cancelacion', name: 'app_reserva_cancelacion', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function cancellation(int $id, Request $request): Response
+    public function cancelacion(int $id, Request $request): Response
     {
         $reserva = $this->reservaManager->obtenerReserva($id);
         $usuario = $this->getUser();
@@ -197,19 +197,19 @@ class ReservaController extends AbstractController
         }
 
         $estado = $reserva->getEstado();
-        $guardado = $this->cancellationResult($request, $id);
+        $guardado = $this->resultadoCancelacion($request, $id);
         $resultadoValido = $estado === EstadoReserva::CANCELADA || $estado === EstadoReserva::CANCELACION_PENDIENTE;
 
         if ($guardado === null || $estado === null || $guardado !== $estado || !$resultadoValido) {
             return $this->redirectToRoute('app_mis_reservas');
         }
 
-        return $this->render('reserva/cancellation.html.twig', [
+        return $this->render('reserva/cancelacion.html.twig', [
             'reserva' => $reserva,
         ]);
     }
 
-    private function noStore(Response $response): Response
+    private function noAlmacenar(Response $response): Response
     {
         $response->headers->set('Cache-Control', 'private, no-store');
 
@@ -249,32 +249,32 @@ class ReservaController extends AbstractController
     }
 
     /**
-     * Ties the result screen to this session's successful cancellation.
-     * Reading it does not repeat the POST.
+     * Ata la pantalla de resultado a la cancelación de esta sesión.
+     * Leerla no vuelve a ejecutar el POST.
      */
-    private function rememberCancellation(Request $request, ?int $id, EstadoReserva $estado): void
+    private function recordarCancelacion(Request $request, ?int $id, EstadoReserva $estado): void
     {
         if ($id === null) {
             return;
         }
 
         $session = $request->getSession();
-        $results = $session->get(self::CANCELLATION_RESULTS, []);
-        if (!\is_array($results)) {
-            $results = [];
+        $resultados = $session->get(self::RESULTADOS_CANCELACION, []);
+        if (!\is_array($resultados)) {
+            $resultados = [];
         }
 
-        $results[$id] = $estado->value;
-        $session->set(self::CANCELLATION_RESULTS, $results);
+        $resultados[$id] = $estado->value;
+        $session->set(self::RESULTADOS_CANCELACION, $resultados);
     }
 
-    private function cancellationResult(Request $request, int $id): ?EstadoReserva
+    private function resultadoCancelacion(Request $request, int $id): ?EstadoReserva
     {
-        $results = $request->getSession()->get(self::CANCELLATION_RESULTS, []);
-        if (!\is_array($results) || !isset($results[$id]) || !\is_string($results[$id])) {
+        $resultados = $request->getSession()->get(self::RESULTADOS_CANCELACION, []);
+        if (!\is_array($resultados) || !isset($resultados[$id]) || !\is_string($resultados[$id])) {
             return null;
         }
 
-        return EstadoReserva::tryFrom($results[$id]);
+        return EstadoReserva::tryFrom($resultados[$id]);
     }
 }

@@ -12,7 +12,7 @@ class PerfilManager
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private UserPasswordHasherInterface $passwordHasher,
+        private UserPasswordHasherInterface $hasherContrasena,
         private ReservaRepository $reservaRepository,
     )
     {
@@ -28,7 +28,7 @@ class PerfilManager
     {
         // Calculamos el hash antes de modificar al usuario administrado por Doctrine.
         $hash = $nuevaContrasena !== null && $nuevaContrasena !== ''
-            ? $this->passwordHasher->hashPassword($usuario, $nuevaContrasena)
+            ? $this->hasherContrasena->hashPassword($usuario, $nuevaContrasena)
             : null;
         $usuario->setNombre($datos->getNombre());
         $usuario->setApellido($datos->getApellido());
