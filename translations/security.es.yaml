@@ -1,4 +1,4 @@
-'Invalid credentials.': 'Email o contraseña incorrectos.'
+'Invalid credentials.': 'Las credenciales ingresadas no son válidas.'
 'Username could not be found.': 'No existe una cuenta con ese email.'
 'Invalid CSRF token.': 'El token CSRF no es válido. Volvé a intentar.'
 'An authentication exception occurred.': 'Ocurrió un error de autenticación.'
